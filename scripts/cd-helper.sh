@@ -26,7 +26,7 @@ start_tunnel() {
     rm -f "$log_file"
     nohup /tmp/cloudflared tunnel --protocol http2 --url "http://127.0.0.1:${port}" </dev/null > "$log_file" 2>&1 &
     pid=$!
-    for _ in $(seq 1 15); do
+    for _ in $(seq 1 30); do
       url=$(grep -o 'https://[-a-zA-Z0-9]*\.trycloudflare\.com' "$log_file" | grep -v 'api\.trycloudflare\.com' | head -n 1 || true)
       if [ -n "$url" ]; then
         printf -v "$out_var" '%s' "$url"
@@ -145,15 +145,13 @@ case "$cmd" in
       [ -n "$u" ] && READY=$(( READY + 1 ))
     done
     echo "✅ Cloudflare tunnels active (${READY}/4)"
-    if [ "$READY" -lt 4 ]; then
-      echo "⚠️ One or more tunnels failed to obtain a URL:"
-      for f in /tmp/t_docker.log /tmp/t_portainer.log /tmp/t_k8s.log /tmp/t_dash.log; do
-        if ! grep -q 'trycloudflare\.com' "$f" 2>/dev/null; then
-          echo "--- $f ---"
-          tail -n 10 "$f" || true
-        fi
-      done
-    fi
+  if [ "$READY" -lt 4 ]; then
+  echo "⚠️ One or more tunnels failed to obtain a URL:"
+  for f in /tmp/t_docker.log /tmp/t_portainer.log /tmp/t_k8s.log /tmp/t_dash.log; do
+    echo "--- $f ---"
+    tail -n 20 "$f" 2>/dev/null || true
+  done
+fi
     ;;
 
   terminal-up)
