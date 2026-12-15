@@ -127,14 +127,16 @@ case "$cmd" in
     run_quiet curl -fL -s https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /tmp/cloudflared
     chmod +x /tmp/cloudflared
 
-    start_tunnel 3000 /tmp/t_docker.log DOCKER_URL || true
-    sleep 2
-    start_tunnel 9000 /tmp/t_portainer.log PORTAINER_URL || true
-    sleep 2
+    # Prioritize Kubernetes evidence; Docker and Portainer
+    # screenshots have already been captured.
     start_tunnel 8080 /tmp/t_k8s.log K8S_URL || true
-    sleep 2
+    sleep 5
     start_tunnel 46723 /tmp/t_dash.log DASH_URL || true
-
+    sleep 5
+    start_tunnel 3000 /tmp/t_docker.log DOCKER_URL || true
+    sleep 5
+    start_tunnel 9000 /tmp/t_portainer.log PORTAINER_URL || true
+    
     echo "DOCKER_URL=$DOCKER_URL" >> "$GITHUB_ENV"
     echo "PORTAINER_URL=$PORTAINER_URL" >> "$GITHUB_ENV"
     echo "K8S_URL=$K8S_URL" >> "$GITHUB_ENV"
